@@ -1,0 +1,135 @@
+{% extends '../index_master.html' %}
+
+{% block content %}
+<!-- page content -->
+<div class="right_col" role="main">
+    
+    <!-- Títulos y Botones de Acción -->
+    <div class="page-title">
+        <div class="title_left">
+            <h3>{{ titulo }}</h3>
+        </div>
+        <div class="title_right">
+            <div class="col-md-5 col-sm-5 form-group pull-right top_search">
+                <!-- Botón para Volver al Listado -->
+                <a href="{% url 'soporte_lista_casos' %}" class="btn btn-secondary">
+                    <i class="fa fa-angles-left"></i> Volver al Listado
+                </a>
+                
+                <!-- Botón para Imprimir (Usa función nativa del navegador) -->
+                <button type="button" class="btn btn-info" onclick="window.print()">
+                    <i class="fa fa-print"></i> Imprimir Comprobante
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12">
+            <div class="x_panel">
+                <div class="x_content">
+                    
+                    <!-- Tarjeta de Detalles del Caso -->
+                    <div class="card mb-4 border-info">
+                        <div class="card-header bg-info text-white">
+                            <h4 class="mb-0">Información General del Caso</h4>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Número de Caso:</dt>
+                                <dd class="col-sm-8"><strong>{{ caso.numero_caso }}</strong></dd>
+
+                                <dt class="col-sm-4">Fecha de Recepción:</dt>
+                                <dd class="col-sm-8">{{ caso.fecha_recepcion|date:"d/m/Y H:i" }}</dd>
+
+                                <dt class="col-sm-4">Cliente:</dt>
+                                <dd class="col-sm-8">{{ caso.cliente.nombre }} (Tel: {{ caso.cliente.telefono }})</dd>
+
+                                <dt class="col-sm-4">Técnico Asignado:</dt>
+                                <dd class="col-sm-8">{{ caso.tecnico_asignado.nombre }}</dd>
+
+                                <dt class="col-sm-4">Diagnóstico Inicial:</dt>
+                                <dd class="col-sm-8">{{ caso.diagnostico_tecnico|default_if_none:"N/A" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    <!-- Tarjeta de Detalles del Equipo -->
+                    {% if equipo %}
+                    <div class="card mb-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Detalles del Equipo ({{ equipo.get_tipo_equipo_display }})</h4>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Modelo:</dt>
+                                <dd class="col-sm-8">{{ equipo.modelo }}</dd>
+
+                                <dt class="col-sm-4">Número de Serie:</dt>
+                                <dd class="col-sm-8">{{ equipo.numero_serie }}</dd>
+
+                                <dt class="col-sm-4">Estado Físico:</dt>
+                                <dd class="col-sm-8">{{ equipo.estado_fisico|default_if_none:"Sin detalles registrados." }}</dd>
+                            </dl>
+                            
+                            <!-- Detalles Específicos (Laptop/Impresora) -->
+                            {% if detalle %}
+                                <hr>
+                                <h5>Accesorios y Componentes Adicionales</h5>
+                                {% if equipo.tipo_equipo == 'LAPTOP' %}
+                                    <dl class="row">
+                                        <dt class="col-sm-4">¿Dejó Cargador?</dt>
+                                        <dd class="col-sm-8">{% if detalle.dejo_cargador %}Sí <i class="fa fa-check text-success"></i>{% else %}No <i class="fa fa-times text-danger"></i>{% endif %}</dd>
+
+                                        <dt class="col-sm-4">¿Dejó Funda/Estuche?</dt>
+                                        <dd class="col-sm-8">{% if detalle.dejo_funda %}Sí <i class="fa fa-check text-success"></i>{% else %}No <i class="fa fa-times text-danger"></i>{% endif %}</dd>
+                                    </dl>
+                                {% elif equipo.tipo_equipo == 'IMPRESORA' %}
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Nivel de Tinta Estimado:</dt>
+                                        <dd class="col-sm-8">{{ detalle.get_nivel_tinta_display }}</dd>
+
+                                        <dt class="col-sm-4">¿Dejó Cable de Corriente?</dt>
+                                        <dd class="col-sm-8">{% if detalle.dejo_cable_corriente %}Sí <i class="fa fa-check text-success"></i>{% else %}No <i class="fa fa-times text-danger"></i>{% endif %}</dd>
+                                        
+                                        <dt class="col-sm-4">¿Dejó Cable de Datos?</dt>
+                                        <dd class="col-sm-8">{% if detalle.dejo_cable_datos %}Sí <i class="fa fa-check text-success"></i>{% else %}No <i class="fa fa-times text-danger"></i>{% endif %}</dd>
+                                    </dl>
+                                {% endif %}
+                            {% endif %}
+                            
+                        </div>
+                    </div>
+                    {% else %}
+                        <div class="alert alert-warning">Advertencia: No se encontraron detalles de Equipo asociados a este caso.</div>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /page content -->
+
+<!-- Estilos para mejorar la impresión (Oculta elementos de navegación) -->
+<style>
+    @media print {
+        /* Oculta los elementos de navegación y menú */
+        .left_col, .navbar, .page-title .title_right, footer {
+            display: none !important;
+        }
+        /* Ajusta el contenido principal para ocupar todo el ancho */
+        .right_col {
+            margin-left: 0 !important;
+            padding-top: 20px; 
+            min-height: auto !important;
+        }
+        /* Asegura que el título de la página y los botones de volver/imprimir no se impriman */
+        .page-title .title_right, .btn-secondary, .btn-info {
+            display: none !important;
+        }
+    }
+</style>
+
+{% endblock %}

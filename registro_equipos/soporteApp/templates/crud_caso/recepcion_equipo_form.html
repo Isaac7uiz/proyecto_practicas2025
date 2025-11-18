@@ -1,0 +1,214 @@
+{% extends '../index_master.html' %}
+
+{% block content %}
+<!-- page content -->
+<div class="right_col" role="main">
+    <!-- Títulos Principales -->
+    <div class="page-title">
+        <div class="title_left">
+            <h3>{{ titulo }}</h3>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12">
+            <div class="x_panel">
+                <div class="x_content">
+                    
+                    <!-- Formulario de Recepción Unificado -->
+                    <!-- El action vacío envía al POST de la misma URL (soporte/recepcion/) -->
+                    <form action="" method="POST" class="form-horizontal">
+                        {% csrf_token %}
+
+                        <!-- Mensaje de Error (si existe en el contexto) -->
+                        {% if error_message %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong>Error de Registro:</strong> {{ error_message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endif %}
+
+                        <!-- Sección 1: Datos del Caso (Cliente y Técnico) -->
+                        <div class="x_title">
+                            <h2>1. Detalles del Caso y Asignación</h2>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Cliente</label>
+                            <div class="col-md-9 col-sm-9">
+                                <!-- El campo Cliente es un ModelChoiceField en CasoForm -->
+                                {{ caso_form.cliente }} 
+                                {% if caso_form.cliente.errors %}<div class="text-danger">{{ caso_form.cliente.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Técnico Asignado</label>
+                            <div class="col-md-9 col-sm-9">
+                                <!-- El campo Tecnico es un ModelChoiceField en CasoForm -->
+                                {{ caso_form.tecnico_asignado }}
+                                {% if caso_form.tecnico_asignado.errors %}<div class="text-danger">{{ caso_form.tecnico_asignado.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Diagnóstico Inicial</label>
+                            <div class="col-md-9 col-sm-9">
+                                <!-- Campo de texto grande para el diagnóstico inicial -->
+                                {{ caso_form.diagnostico_tecnico }}
+                                {% if caso_form.diagnostico_tecnico.errors %}<div class="text-danger">{{ caso_form.diagnostico_tecnico.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+
+                        <!-- Sección 2: Datos del Equipo General -->
+                        <div class="x_title">
+                            <h2>2. Datos del Equipo</h2>
+                            <div class="clearfix"></div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Tipo de Equipo</label>
+                            <div class="col-md-9 col-sm-9">
+                                <!-- CLAVE: Este campo activa el JS para mostrar los detalles -->
+                                {{ equipo_form.tipo_equipo }}
+                                {% if equipo_form.tipo_equipo.errors %}<div class="text-danger">{{ equipo_form.tipo_equipo.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Modelo</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.modelo }}
+                                {% if equipo_form.modelo.errors %}<div class="text-danger">{{ equipo_form.modelo.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Número de Serie</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.numero_serie }}
+                                {% if equipo_form.numero_serie.errors %}<div class="text-danger">{{ equipo_form.numero_serie.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Estado Físico</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.estado_fisico }}
+                                {% if equipo_form.estado_fisico.errors %}<div class="text-danger">{{ equipo_form.estado_fisico.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Sección 3: Detalles Específicos (Condicionales) -->
+                        <div class="x_title">
+                            <h2>3. Accesorios y Detalles Específicos</h2>
+                            <div class="clearfix"></div>
+                        </div>
+
+                        <!-- Bloque de Detalles para LAPTOP (Oculto por defecto) -->
+                        <div id="detalle_laptop_block" class="detalle-equipo" style="display: none;">
+                            <h4 class="mb-3">Detalles Adicionales de Laptop</h4>
+                            {% for field in detalle_laptop_form %}
+                                <div class="form-group row">
+                                    <div class="col-md-9 offset-md-3">
+                                        <div class="form-check">
+                                            <!-- Usamos checked en lugar de field para checkbox rendering manual -->
+                                            <input type="checkbox" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-check-input" {% if field.value %}checked{% endif %}>
+                                            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Bloque de Detalles para IMPRESORA (Oculto por defecto) -->
+                        <div id="detalle_impresora_block" class="detalle-equipo" style="display: none;">
+                            <h4 class="mb-3">Detalles Adicionales de Impresora</h4>
+                            <!-- Nivel de Tinta -->
+                            <div class="form-group row">
+                                <label class="col-md-3 col-sm-3 col-form-label required">Nivel de Tinta</label>
+                                <div class="col-md-9 col-sm-9">
+                                    {{ detalle_impresora_form.nivel_tinta }}
+                                    {% if detalle_impresora_form.nivel_tinta.errors %}<div class="text-danger">{{ detalle_impresora_form.nivel_tinta.errors }}</div>{% endif %}
+                                </div>
+                            </div>
+                            <!-- Checkboxes de Cables -->
+                            {% for field in detalle_impresora_form.dejo_cable_corriente %}
+                                <div class="form-group row">
+                                    <div class="col-md-9 offset-md-3">
+                                        <div class="form-check">
+                                            <input type="checkbox" name="{{ detalle_impresora_form.dejo_cable_corriente.name }}" id="{{ detalle_impresora_form.dejo_cable_corriente.id_for_label }}" class="form-check-input" {% if detalle_impresora_form.dejo_cable_corriente.value %}checked{% endif %}>
+                                            <label class="form-check-label" for="{{ detalle_impresora_form.dejo_cable_corriente.id_for_label }}">{{ detalle_impresora_form.dejo_cable_corriente.label }}</label>
+                                            {% if detalle_impresora_form.dejo_cable_corriente.errors %}<div class="text-danger">{{ detalle_impresora_form.dejo_cable_corriente.errors }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% for field in detalle_impresora_form.dejo_cable_datos %}
+                                <div class="form-group row">
+                                    <div class="col-md-9 offset-md-3">
+                                        <div class="form-check">
+                                            <input type="checkbox" name="{{ detalle_impresora_form.dejo_cable_datos.name }}" id="{{ detalle_impresora_form.dejo_cable_datos.id_for_label }}" class="form-check-input" {% if detalle_impresora_form.dejo_cable_datos.value %}checked{% endif %}>
+                                            <label class="form-check-label" for="{{ detalle_impresora_form.dejo_cable_datos.id_for_label }}">{{ detalle_impresora_form.dejo_cable_datos.label }}</label>
+                                            {% if detalle_impresora_form.dejo_cable_datos.errors %}<div class="text-danger">{{ detalle_impresora_form.dejo_cable_datos.errors }}</div>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+
+                        <!-- Botones de Acción -->
+                        <div class="form-group row mt-4">
+                            <div class="offset-md-3 col-md-9">
+                                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Registrar Recepción</button>
+                                <button type="button" class="btn btn-secondary" onclick="window.history.back();"><i class="fa fa-angles-left"></i> Volver</button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /page content -->
+
+<!-- Script JS para manejar la visibilidad condicional -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tipoEquipoSelect = document.querySelector('[name="tipo_equipo"]');
+        const laptopBlock = document.getElementById('detalle_laptop_block');
+        const impresoraBlock = document.getElementById('detalle_impresora_block');
+        
+        function toggleDetalles(tipo) {
+            // Oculta todos los bloques de detalle
+            document.querySelectorAll('.detalle-equipo').forEach(block => {
+                block.style.display = 'none';
+            });
+
+            // Muestra el bloque correspondiente
+            if (tipo === 'LAPTOP') {
+                laptopBlock.style.display = 'block';
+            } else if (tipo === 'IMPRESORA') {
+                impresoraBlock.style.display = 'block';
+            }
+        }
+
+        // 1. Asignar el evento al cambio
+        if (tipoEquipoSelect) {
+            tipoEquipoSelect.addEventListener('change', (event) => {
+                toggleDetalles(event.target.value);
+            });
+
+            // 2. Ejecutar al cargar la página (para mantener la visibilidad si hay errores POST)
+            toggleDetalles(tipoEquipoSelect.value);
+        }
+    });
+</script>
+
+{% endblock %}

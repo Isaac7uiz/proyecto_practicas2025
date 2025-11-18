@@ -1,0 +1,188 @@
+{% extends '../index_master.html' %}
+
+{% block content %}
+<!-- page content -->
+<div class="right_col" role="main">
+    <!-- Títulos Principales -->
+    <div class="page-title">
+        <div class="title_left">
+            <h3>{{ titulo }}</h3>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+
+    <div class="row">
+        <div class="col-md-12 col-sm-12">
+            <div class="x_panel">
+                <div class="x_content">
+                    
+                    <!-- Formulario de Actualización Unificado -->
+                    <!-- El action apunta a la URL de actualización con el ID del caso -->
+                    <form action="{% url 'soporte_actualizar_caso' caso_id=caso.id %}" method="POST" class="form-horizontal">
+                        {% csrf_token %}
+
+                        <!-- Sección 1: Datos del Caso y Solución -->
+                        <div class="x_title">
+                            <h2>1. Detalles del Caso, Asignación y Solución</h2>
+                            <div class="clearfix"></div>
+                        </div>
+                        
+                        <!-- Campos de Caso -->
+                        <fieldset disabled>
+                            <!-- Deshabilitamos Cliente y N° de Caso para no modificarlos -->
+                            <div class="form-group row">
+                                <label class="col-md-3 col-sm-3 col-form-label">N° Caso</label>
+                                <div class="col-md-9 col-sm-9">
+                                    <input type="text" class="form-control" value="{{ caso.numero_caso }}" disabled>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-sm-3 col-form-label">Cliente</label>
+                                <div class="col-md-9 col-sm-9">
+                                    <input type="text" class="form-control" value="{{ caso.cliente.nombre }}" disabled>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Técnico Asignado</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ caso_form.tecnico_asignado }}
+                                {% if caso_form.tecnico_asignado.errors %}<div class="text-danger">{{ caso_form.tecnico_asignado.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Diagnóstico Inicial</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ caso_form.diagnostico_tecnico }}
+                                {% if caso_form.diagnostico_tecnico.errors %}<div class="text-danger">{{ caso_form.diagnostico_tecnico.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- NUEVOS CAMPOS DE ACTUALIZACIÓN (Solución y Entrega) -->
+                        <hr class="mt-4 mb-4">
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label">Solución Aplicada</label>
+                            <div class="col-md-9 col-sm-9">
+                                <!-- Como Solucion Aplicada no estaba en CasoForm original, 
+                                     deberíamos agregarlo a CasoForm o manejarlo manualmente. 
+                                     Asumiendo que CasoForm fue actualizado, o que lo manejaremos como campo extra:
+                                     (Aquí usaremos los campos del modelo que no están en CasoForm, si se necesita) 
+                                     
+                                     OJO: Por simplicidad y consistencia, debes actualizar CasoForm para incluir
+                                     diagnostico_tecnico, solucion_aplicada, fecha_entrega y nombre_quien_recoge.
+                                     
+                                     Dado que solo CasoForm fue definido para los primeros 3 campos, los agregaremos
+                                     aquí como campos manuales por si los modelos no están en CasoForm.
+                                -->
+                                <textarea name="solucion_aplicada" class="form-control" rows="4">{{ caso.solucion_aplicada|default:"" }}</textarea>
+                                <small class="form-text text-muted">Detalle de la reparación realizada.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label">Nombre de Quién Recoge</label>
+                            <div class="col-md-9 col-sm-9">
+                                <input type="text" name="nombre_quien_recoge" class="form-control" value="{{ caso.nombre_quien_recoge|default:'' }}">
+                                <small class="form-text text-muted">Campo requerido solo si el equipo se entrega.</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Nota: El campo fecha_entrega debería manejarse preferiblemente en el backend al momento de guardar.
+                           Si se quiere que el técnico la ponga, se usaría un Input type='datetime-local'. -->
+
+                        <!-- Sección 2: Datos del Equipo General -->
+                        <div class="x_title mt-5">
+                            <h2>2. Datos del Equipo</h2>
+                            <div class="clearfix"></div>
+                        </div>
+
+                        <!-- El tipo de equipo no se debería cambiar en la actualización (bloqueado) -->
+                        <fieldset disabled>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-sm-3 col-form-label">Tipo de Equipo</label>
+                                <div class="col-md-9 col-sm-9">
+                                    <input type="text" class="form-control" value="{{ equipo.get_tipo_equipo_display }}" disabled>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Campos editables del Equipo -->
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Modelo</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.modelo }}
+                                {% if equipo_form.modelo.errors %}<div class="text-danger">{{ equipo_form.modelo.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Número de Serie</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.numero_serie }}
+                                {% if equipo_form.numero_serie.errors %}<div class="text-danger">{{ equipo_form.numero_serie.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-md-3 col-sm-3 col-form-label required">Estado Físico</label>
+                            <div class="col-md-9 col-sm-9">
+                                {{ equipo_form.estado_fisico }}
+                                {% if equipo_form.estado_fisico.errors %}<div class="text-danger">{{ equipo_form.estado_fisico.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Sección 3: Detalles Específicos (Condicionales) -->
+                        <div class="x_title mt-5">
+                            <h2>3. Accesorios y Detalles Específicos</h2>
+                            <div class="clearfix"></div>
+                        </div>
+
+                        <!-- Bloque de Detalles (Solo se muestra el formulario de detalle_form si existe) -->
+                        {% if detalle_form %}
+                            <h4 class="mb-3">Detalles de {{ equipo.get_tipo_equipo_display }}</h4>
+
+                            {% for field in detalle_form %}
+                                <div class="form-group row">
+                                    {% if field.field.widget.input_type == 'checkbox' %}
+                                        <div class="col-md-9 offset-md-3">
+                                            <div class="form-check">
+                                                {{ field }}
+                                                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <label class="col-md-3 col-sm-3 col-form-label required">{{ field.label }}</label>
+                                        <div class="col-md-9 col-sm-9">
+                                            {{ field }}
+                                            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                        {% else %}
+                            <div class="alert alert-info">No se requieren detalles específicos para el tipo de equipo <strong>{{ equipo.get_tipo_equipo_display }}</strong>.</div>
+                        {% endif %}
+
+
+                        <!-- Botones de Acción -->
+                        <div class="form-group row mt-4">
+                            <div class="offset-md-3 col-md-9">
+                                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Guardar Cambios</button>
+                                <a href="{% url 'soporte_detalle_caso' caso_id=caso.id %}" class="btn btn-secondary"><i class="fa fa-angles-left"></i> Cancelar / Volver</a>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /page content -->
+
+{% endblock %}

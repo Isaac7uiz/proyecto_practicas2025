@@ -1,0 +1,38 @@
+{% extends '../index_master.html' %}
+
+{% block content %}
+<!-- page content -->
+<div class="right_col" role="main">
+  <!-- Títulos Principales -->
+  <h1>Eliminar Técnico</h1>
+
+  <form action="" method="POST">
+    {% csrf_token %}
+    <div class="form-group row">
+      <label for="id" class="col-4 col-form-label">ID Técnico</label>
+      <div class="col-8">
+        <div class="input-group">
+          <div class="input-group-prepend">
+            <div class="input-group-text">
+              <i class="fas fa-id-badge"></i>
+            </div>
+          </div>
+
+          <select id="id" name="id">
+            {% for t in tecnicos %}
+            <option value="{{ t.id }}" {%if t.id == tecnico.id %} selected {% endif %} > {{ t.id }} - {{ t.nombre }} </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group row">
+      <div class="offset-4 col-8">
+        <button name="regresar" class="btn btn-success" onclick="history.back(); return false" > <i class="fa fa-angle-left"></i> </button>
+        <button name="submit" type="submit" class="btn btn-danger"> <i class="fa fa-trash"></i> Eliminar Técnico </button>
+      </div>
+    </div>
+  </form>
+  <!-- /page content -->
+  {% endblock %}

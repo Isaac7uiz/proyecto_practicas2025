@@ -1,0 +1,43 @@
+{% extends '../index_master.html' %}
+{% block content %}
+<!-- page content -->
+<div class="right_col" role="main">
+  <!-- Títulos Principales style="float: left;" -->
+  <h1>Lista de Técnicos</h1>
+  <div>
+    <form action="" method="POST" >
+      {% csrf_token %}
+    <input type="text" name="keyword" id="keyword" placeholder="Ingrese un nombre" class="form-control" style="width: 200px; display: inline-block; ">  
+    <button type="submit" name="buscar" id="buscar" class="btn-success" style="width: 55px; height: 35px;"> <i class="fa fa-search"></i> </button>  
+    <button type="button" name="agregar" class="btn btn-primary" onclick="window.location.href='/personal/agregar/'"> <i class="fa fa-plus"></i> Agregar Técnico</button>
+    </form>
+  </div>
+  <div style="overflow-x: auto;">
+    <table class="table ">
+      <thead>
+        <tr>
+          <th scope="col">ID Técnico</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tecnicos %}
+        <tr>
+          <th scope="row"> {{ t.id }} </th>
+          <td> {{ t.nombre }} </td>
+          <td> {{ t.telefono }} </td>
+          <td>
+            <button class="btn btn-warning" onclick="window.location.href= '/personal/actualizar/{{ t.id }}' "> <i
+                class="fa fa-refresh"></i> </button>
+            <button class="btn btn-danger" onclick="window.location.href= '/personal/eliminar/{{ t.id }}' "> <i
+                class="fa fa-trash"></i> </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

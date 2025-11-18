@@ -1,0 +1,89 @@
+from django import forms
+from .models import Caso, Equipo, DetalleLaptop, DetalleImpresora
+
+# ---------------------------------------------------------------------
+# FORMULARIOS PRINCIPALES (Caso y Equipo)
+# ---------------------------------------------------------------------
+
+class CasoForm(forms.ModelForm):
+    """
+    Formulario para el modelo Caso. 
+    Permite seleccionar Cliente y Técnico.
+    """
+    class Meta:
+        model = Caso
+        fields = [
+            'cliente', 
+            'tecnico_asignado', 
+            'diagnostico_tecnico'
+        ]
+        # Widgets para mejor apariencia (usando clases Bootstrap/Xentelella)
+        widgets = {
+            'cliente': forms.Select(attrs={'class': 'form-control'}),
+            'tecnico_asignado': forms.Select(attrs={'class': 'form-control'}),
+            'diagnostico_tecnico': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+        labels = {
+            'diagnostico_tecnico': 'Diagnóstico Inicial (Recepción)',
+        }
+
+class EquipoForm(forms.ModelForm):
+    """
+    Formulario para el modelo Equipo.
+    """
+    class Meta:
+        model = Equipo
+        fields = [
+            'modelo', 
+            'numero_serie', 
+            'estado_fisico', 
+            'tipo_equipo'
+        ]
+        widgets = {
+            'modelo': forms.TextInput(attrs={'class': 'form-control'}),
+            'numero_serie': forms.TextInput(attrs={'class': 'form-control'}),
+            'estado_fisico': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'tipo_equipo': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'estado_fisico': 'Estado Físico del Equipo (Detalles)',
+        }
+
+
+# ---------------------------------------------------------------------
+# FORMULARIOS DETALLE (Opcionales / Condicionales)
+# ---------------------------------------------------------------------
+
+class DetalleLaptopForm(forms.ModelForm):
+    """
+    Formulario para el modelo DetalleLaptop (Checkboxes).
+    """
+    class Meta:
+        model = DetalleLaptop
+        fields = [
+            'dejo_cargador', 
+            'dejo_funda'
+        ]
+        # Usamos CheckboxInput para mejor estilo si es necesario, aunque Django lo usa por defecto
+        widgets = {
+            'dejo_cargador': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'dejo_funda': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+class DetalleImpresoraForm(forms.ModelForm):
+    """
+    Formulario para el modelo DetalleImpresora.
+    """
+    class Meta:
+        model = DetalleImpresora
+        fields = [
+            'nivel_tinta', 
+            'dejo_cable_corriente', 
+            'dejo_cable_datos'
+        ]
+        widgets = {
+            'nivel_tinta': forms.Select(attrs={'class': 'form-control'}),
+            'dejo_cable_corriente': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'dejo_cable_datos': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
